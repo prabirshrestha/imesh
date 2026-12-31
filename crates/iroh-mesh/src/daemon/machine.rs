@@ -224,7 +224,8 @@ impl Machine {
         &self,
     ) -> Result<(Option<iroh_relay::server::Server>, Option<AbortOnDropHandle<()>>)> {
         let r = &self.config.net;
-        let mesh_addr = r.devtunnel_mesh.then(|| std::net::SocketAddr::from(([127, 0, 0, 1], self.mesh_relay_port())));
+        let host = r.devtunnel_mesh && !r.devtunnel_connect_only;
+        let mesh_addr = host.then(|| std::net::SocketAddr::from(([127, 0, 0, 1], self.mesh_relay_port())));
         let Some(addr) = r.serve_relay.or(mesh_addr) else { return Ok((None, None)) };
         let gate =
             net::relay::Gate { me: self.id(), token: r.serve_relay_token.clone(), admission: self.admission.clone() };
@@ -237,14 +238,14 @@ impl Machine {
         if let Some(service) = server.relay_service() {
             self.admission.set_relay_clients(service.clients().clone());
         }
-        if r.devtunnel_mesh
+        if host
             && r.mesh_port.is_none()
             && r.serve_relay.is_none()
             && let Some(a) = server.http_addr()
         {
             let _ = std::fs::write(self.store.dir().join(MESH_PORT_FILE), a.port().to_string());
         }
-        let how = r.expose_relay.clone().or(r.devtunnel_mesh.then_some(net::Expose::DevTunnel { id: None }));
+        let how = r.expose_relay.clone().or(host.then_some(net::Expose::DevTunnel { id: None }));
         let tunnel = how.map(|how| {
             let port = server.https_addr().or(server.http_addr()).map_or(addr.port(), |a| a.port());
             net::devtunnel::expose(

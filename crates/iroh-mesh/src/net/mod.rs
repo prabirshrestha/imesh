@@ -59,6 +59,9 @@ pub struct Config {
     /// created by labels, publish the tunnel ID, and connect to every member that publishes one.
     /// Each machine uses its own devtunnel login. Members reach each other through these tunnels.
     pub devtunnel_mesh: bool,
+    /// In the devtunnel mesh, serve no relay and host no tunnel: only connect to the members that
+    /// host one. The others reach this machine on their relays, so at least one member must host.
+    pub devtunnel_connect_only: bool,
     /// The devtunnel CLI to run. `None`: `devtunnel` from the PATH. A daemon that starts at boot
     /// may have a PATH that does not hold the CLI.
     pub devtunnel_cli: Option<PathBuf>,

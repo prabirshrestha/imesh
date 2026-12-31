@@ -275,6 +275,7 @@ impl NetArgs {
             bind: self.bind,
             mesh_port: self.mesh_port,
             devtunnel_mesh: self.has(&Relay::DevTunnel),
+            devtunnel_connect_only: false,
             pkarr: self.pkarr.clone(),
             mdns: self.mdns == Some(true),
             portmapper: if self.portmapper == Some(false) {

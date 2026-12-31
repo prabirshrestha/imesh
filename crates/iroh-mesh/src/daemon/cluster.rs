@@ -513,6 +513,19 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    async fn a_connect_only_machine_in_the_devtunnel_mesh_serves_no_relay() {
+        for connect_only in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut config = Config::new(dir.path());
+            config.net.devtunnel_mesh = true;
+            config.net.devtunnel_connect_only = connect_only;
+            let running = Builder::new(config).spawn().await.unwrap();
+            assert_eq!(running.relay.is_none(), connect_only);
+            running.shutdown().await.unwrap();
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
     async fn a_leave_that_no_member_answered_runs_again() {
         let dir = tempfile::tempdir().unwrap();
         let (a, b) = pair(dir.path()).await;
